@@ -1,14 +1,26 @@
-# Use a slim image of python 3.10
-FROM python:3.10-slim
+# Stage 1: Builder Stage
+FROM python:3.10-slim as builder
 
 # Set the working directory inside the container
 WORKDIR /app
 
 # Copy the project files into the container
-COPY . .
+COPY requirements.txt .
 
 # Install dependencies
 RUN pip install --no-cache-dir -r requirements.txt
+
+# Copy the rest of the application files
+COPY . .
+
+# Stage 2: Final Stage
+FROM python:3.10-slim
+
+# Set the working directory
+WORKDIR /app
+
+# Copy dependencies from builder stage
+COPY --from=builder /app /app
 
 # Expose port 8000 to make the application accessible
 EXPOSE 8000
